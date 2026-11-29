@@ -23,6 +23,7 @@ app.get("/api", (req, res) => {
 });
 
 app.use("/api/pacientes", pacientesRoutes);
+app.get("/api-docs.json", (req, res) => {res.json(swaggerSpec);});
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.listen(PORT, () => {console.log(`Servidor funcionando en http://localhost:${PORT}`);
 });
