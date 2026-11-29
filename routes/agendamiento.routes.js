@@ -2,7 +2,7 @@
 const express = require("express")
 const router = express.Router()
 
-const {agendarHora, agendarExamen, reagendarHora, cancelarHora, obtenerMisReservas} = require("../controllers/agendamientos.controller")
+const {agendarHora, agendarExamen, reagendarHora, cancelarHora, obtenerMisReservas, obtenerTodasReservas, actualizarEstadoExamen} = require("../controllers/agendamientos.controller")
 const {verificarToken, permitirRoles} = require("../middlewares/auth.middleware")
 
 /**
@@ -85,5 +85,60 @@ router.put("/horas/:numeroOrden", verificarToken, permitirRoles("paciente"), rea
 
 router.patch("/horas/:numeroOrden/cancelar", verificarToken, permitirRoles("paciente"), cancelarHora)
 
+/**
+ * @swagger
+ * /api/agendamientos/reservas:
+ *   get:
+ *     summary: Consultar todas las reservas
+ *     tags: [Agendamientos]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Listado de todas las reservas
+ *       401:
+ *         description: Token no válido o no proporcionado
+ *       403:
+ *         description: Usuario sin permisos
+ */
+router.get("/reservas", verificarToken, permitirRoles("admin", "recepcionista"), obtenerTodasReservas)
 
+/**
+ * @swagger
+ * /api/agendamientos/examenes/{numeroOrden}/estado:
+ *   patch:
+ *     summary: Actualizar estado de examen
+ *     tags: [Agendamientos]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: numeroOrden
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [estado]
+ *             properties:
+ *               estado:
+ *                 type: string
+ *                 enum: [Agendado, Muestra tomada, Finalizado]
+ *     responses:
+ *       200:
+ *         description: Estado actualizado correctamente
+ *       400:
+ *         description: Estado no válido
+ *       401:
+ *         description: No autorizado
+ *       403:
+ *         description: Usuario sin permisos
+ *       404:
+ *         description: Reserva no encontrada
+ */
+router.patch("/examenes/:numeroOrden/estado", verificarToken, permitirRoles("recepcionista"), actualizarEstadoExamen)
 module.exports = router

@@ -93,5 +93,25 @@ function obtenerMisReservas(req, res) {
 
     res.json({horasMedicas: misHoras, examenes: misExamenes})
 }
+function obtenerTodasReservas(req,res){
+    res.json({horasMedicas: horasMedicas, examenes: examenes})
+}
 
-module.exports = {agendarHora, agendarExamen, reagendarHora, cancelarHora,obtenerMisReservas}
+function actualizarEstadoExamen(req, res) {
+    const numeroOrden = Number(req.params.numeroOrden)
+    const {estado} = req.body
+    const estadosPermitidos = ["Agendado", "Muestra tomada", "Finalizado"]
+
+    if (!estadosPermitidos.includes(estado)) {return res.status(400).json({mensaje: "Estado no válido"})
+    }
+
+    const reserva = examenes.find(item => item.numeroOrden === numeroOrden)
+
+    if (!reserva) {return res.status(404).json({mensaje: "No se encontró la reserva"})
+    }
+
+    reserva.estado = estado
+    res.json({mensaje: "Estado actualizado correctamente", reserva})
+}
+
+module.exports = {agendarHora, agendarExamen, reagendarHora, cancelarHora,obtenerMisReservas, obtenerTodasReservas, actualizarEstadoExamen}
